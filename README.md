@@ -14,7 +14,10 @@ npm run dev
 ```bash
 npm run build
 npm run preview
+npm run lint
 ```
+
+`npm run lint` currently runs the TypeScript compiler check.
 
 ## Plan API
 
