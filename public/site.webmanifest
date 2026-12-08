@@ -1,0 +1,21 @@
+{
+  "name": "ConTech IOT Solutions",
+  "short_name": "ConTech",
+  "description": "Smart home automation for apartments, villas, and properties.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F9FC",
+  "theme_color": "#1C3F7C",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

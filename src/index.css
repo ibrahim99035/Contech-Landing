@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-navy: #1c3f7c;
+  --color-brand-blue: #145994;
+  --color-brand-sky: #0a87c3;
+  --color-brand-yellow: #ffcc2c;
+  --color-brand-yellow-soft: #ffde4d;
+  --color-brand-bg: #f7f9fc;
+  --color-brand-ink: #10213a;
+  --color-brand-muted: #5e6e82;
+  --color-brand-line: #e3e9f2;
+  --font-display: 'Manrope', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    overflow-x: hidden;
+    background-color: #f7f9fc;
+    color: #10213a;
+    font-family: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Manrope', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ::selection {
+    background: #ffcc2c;
+    color: #10213a;
+  }
+
+  :focus-visible {
+    outline: 3px solid #0a87c3;
+    outline-offset: 3px;
+  }
+}
+
+html[lang='ar'] body,
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='ar'] h4,
+html[lang='ar'] .font-display {
+  font-family: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.phone-shadow {
+  box-shadow:
+    0 40px 80px -30px rgba(16, 33, 58, 0.35),
+    0 18px 35px -22px rgba(28, 63, 124, 0.4);
+}
+
+.card-shadow {
+  box-shadow:
+    0 24px 55px -35px rgba(16, 33, 58, 0.28),
+    0 8px 20px -12px rgba(16, 33, 58, 0.12);
+}
+
+.brand-gradient {
+  background-image: linear-gradient(135deg, #1c3f7c 0%, #145994 45%, #0a87c3 100%);
+}
+
+.brand-gradient-soft {
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(10, 135, 195, 0.16), transparent 32%),
+    radial-gradient(circle at 85% 10%, rgba(255, 204, 44, 0.18), transparent 26%),
+    radial-gradient(circle at 65% 90%, rgba(28, 63, 124, 0.1), transparent 35%);
+}
+
+.pattern-fade {
+  background-image: url('/brand/contech-pattern.webp');
+  background-size: 520px auto;
+  background-repeat: repeat;
+  opacity: 0.035;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+@keyframes soft-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.soft-float {
+  animation: soft-float 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .soft-float {
+    animation: none;
+  }
+}

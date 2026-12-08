@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('contech-locale')
+          var lang =
+            stored === 'ar' || (!stored && navigator.language.toLowerCase().indexOf('ar') === 0)
+              ? 'ar'
+              : 'en'
+          document.documentElement.lang = lang
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+        } catch (error) {
+          // Keep the default English/LTR markup when storage is unavailable.
+        }
+      })()
+    </script>
+    <meta name="theme-color" content="#1C3F7C" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <title>ConTech IOT Solutions — Smart Home Automation in Egypt</title>
+    <meta
+      name="description"
+      content="Control every room, device, and schedule from one simple app. ConTech IOT Solutions brings smart home automation to apartments, villas, and properties across Egypt."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://contech-iot.com/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ConTech IOT Solutions — Smart Home Automation" />
+    <meta
+      property="og:description"
+      content="Your home, in one app. Smart home automation for apartments, villas, and properties across Egypt."
+    />
+    <meta property="og:image" content="https://contech-iot.com/og-image.png" />
+    <meta property="og:url" content="https://contech-iot.com/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_EG" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ConTech IOT Solutions — Smart Home Automation" />
+    <meta
+      name="twitter:description"
+      content="Your home, in one app. Smart home automation for apartments, villas, and properties across Egypt."
+    />
+    <meta name="twitter:image" content="https://contech-iot.com/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: sans-serif; text-align: center">
+        ConTech needs JavaScript to run. Please enable JavaScript and reload.<br />
+        يحتاج ConTech إلى JavaScript للعمل. يرجى تفعيل JavaScript وإعادة التحميل.
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
