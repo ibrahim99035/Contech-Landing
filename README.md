@@ -38,6 +38,9 @@ fails, it falls back to the current server plan snapshot in
 `src/content/plans.ts`. Numeric plan limits are mirrored from the server seed
 because the public plans endpoint does not expose them yet.
 
+If the server sets `ALLOWED_ORIGINS`, add the deployed landing domain there so the
+live plan request is not blocked by CORS.
+
 ## Brand assets
 
 The logo files in `public/brand/` come from the ConTech admin dashboard
