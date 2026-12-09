@@ -1,21 +1,43 @@
-import type { ServerPlan } from '../content/plans'
-import { fallbackPlans } from '../content/plans'
-
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ??
   'https://api-bridge.contech-iot.com'
+
+export interface PlanLimit {
+  owned?: number
+  memberships?: number
+  perApartment?: number
+  perRoom?: number
+  perDevice?: number
+  totalPerUser?: number
+}
+
+export interface PlanLimits {
+  apartments?: PlanLimit
+  rooms?: PlanLimit
+  devices?: PlanLimit
+  members?: PlanLimit
+  tasks?: PlanLimit
+}
+
+export interface ServerPlan {
+  _id?: string
+  name: string
+  description?: string
+  price: number
+  billingCycle: 'monthly' | 'yearly'
+  features: string[]
+  trialPeriod?: number
+  status?: string
+  isPublic?: boolean
+  limits?: PlanLimits
+}
 
 interface PlansResponse {
   success: boolean
   data?: ServerPlan[]
 }
 
-export interface PlansResult {
-  plans: ServerPlan[]
-  source: 'live' | 'fallback'
-}
-
-export async function fetchPlans(): Promise<PlansResult> {
+export async function fetchPlans(): Promise<ServerPlan[]> {
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), 6000)
 
@@ -34,10 +56,19 @@ export async function fetchPlans(): Promise<PlansResult> {
       throw new Error('Plan response was empty')
     }
 
-    return { plans: payload.data, source: 'live' }
+    return payload.data
   } catch {
-    return { plans: fallbackPlans, source: 'fallback' }
+    throw new Error('Unable to load plans from the server')
   } finally {
     window.clearTimeout(timeout)
   }
+}
+
+export function formatPrice(price: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: price % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(price)
 }
