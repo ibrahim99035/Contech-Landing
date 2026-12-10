@@ -52,9 +52,6 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
     </span>
   )
 
-  const isPopular = (index: number) =>
-    publicPlans.length > 1 && index === Math.floor(publicPlans.length / 2)
-
   const limitLabels = {
     apartments: content.plans.limits.apartments,
     rooms: content.plans.limits.rooms,
@@ -63,6 +60,11 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
   }
 
   const featureTranslations = content.plans.features
+
+  // The server decides which plan is highlighted (`badge: "most_popular"`);
+  // the landing only localises the label.
+  const badgeLabel = (badge?: string) =>
+    badge === 'most_popular' ? content.plans.popular : badge
 
   const displayName = (name: string) =>
     name.charAt(0).toUpperCase() + name.slice(1)
@@ -87,7 +89,8 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
         {error || loading ? null : (
           <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
             {publicPlans.map((plan, index) => {
-              const popular = isPublicPlan(plan) && isPopular(index)
+              const popular = plan.badge === 'most_popular'
+              const badge = badgeLabel(plan.badge)
               const limits = plan.limits ?? {}
               const trialPeriod = plan.trialPeriod ?? 0
               const features = plan.features.length > 0 ? plan.features : []
@@ -119,17 +122,19 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
                         : 'border-brand-line bg-white text-brand-ink card-shadow'
                     }`}
                   >
-                    {popular ? (
+                    {badge ? (
                       <span
-                        className={`absolute end-4 top-4 rounded-full bg-brand-yellow px-3 py-1 text-[10px] font-extrabold text-brand-ink shadow-sm ${
-                          locale === 'ar' ? '' : 'uppercase tracking-[0.12em]'
-                        }`}
+                        className={`absolute end-4 top-4 rounded-full px-3 py-1 text-[10px] font-extrabold shadow-sm ${
+                          popular
+                            ? 'bg-brand-yellow text-brand-ink'
+                            : 'bg-brand-yellow/20 text-brand-navy'
+                        } ${locale === 'ar' ? '' : 'uppercase tracking-[0.12em]'}`}
                       >
-                        {content.plans.popular}
+                        {badge}
                       </span>
                     ) : null}
 
-                    <div className={`flex items-start justify-between gap-3 ${popular ? 'pe-24' : ''}`}>
+                    <div className={`flex items-start justify-between gap-3 ${badge ? 'pe-24' : ''}`}>
                       <div>
                         <p
                           className={`text-xs font-bold uppercase tracking-[0.18em] ${
@@ -242,8 +247,4 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
       </div>
     </section>
   )
-}
-
-function isPublicPlan(plan: ServerPlan): boolean {
-  return plan.status !== 'inactive' && plan.isPublic !== false
 }

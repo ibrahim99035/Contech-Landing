@@ -29,6 +29,7 @@ export interface ServerPlan {
   trialPeriod?: number
   status?: string
   isPublic?: boolean
+  badge?: string
   limits?: PlanLimits
 }
 
