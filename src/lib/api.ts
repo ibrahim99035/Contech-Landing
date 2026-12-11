@@ -23,7 +23,9 @@ export interface ServerPlan {
   _id?: string
   name: string
   description?: string
+  descriptionAr?: string
   price: number
+  currency?: string
   billingCycle: 'monthly' | 'yearly'
   features: string[]
   trialPeriod?: number
@@ -36,6 +38,23 @@ export interface ServerPlan {
 interface PlansResponse {
   success: boolean
   data?: ServerPlan[]
+}
+
+export type SiteMetricKey = 'units' | 'devices' | 'rooms' | 'portfolios'
+
+export interface SiteMetric {
+  key: SiteMetricKey
+  value: number
+}
+
+export interface SiteMetrics {
+  metrics: SiteMetric[]
+  updatedAt: string
+}
+
+interface SiteMetricsResponse {
+  success: boolean
+  data?: SiteMetrics
 }
 
 export async function fetchPlans(): Promise<ServerPlan[]> {
@@ -65,11 +84,50 @@ export async function fetchPlans(): Promise<ServerPlan[]> {
   }
 }
 
-export function formatPrice(price: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: price % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(price)
+export async function fetchSiteMetrics(): Promise<SiteMetrics> {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 6000)
+
+  try {
+    const response = await fetch(`${API_BASE}/api/public/site-metrics`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    })
+
+    if (!response.ok) {
+      throw new Error(`Metrics request failed with ${response.status}`)
+    }
+
+    const payload = (await response.json()) as SiteMetricsResponse
+    if (!payload.success || !payload.data || !Array.isArray(payload.data.metrics)) {
+      throw new Error('Metrics response was empty')
+    }
+
+    return payload.data
+  } catch {
+    throw new Error('Unable to load site metrics from the server')
+  } finally {
+    window.clearTimeout(timeout)
+  }
+}
+
+export function formatPrice(price: number, currency = 'USD'): string {
+  const code = currency || 'USD'
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: price % 1 === 0 ? 0 : 2,
+      maximumFractionDigits: 2,
+    }).format(price)
+  } catch {
+    return `${code} ${price.toFixed(price % 1 === 0 ? 0 : 2)}`
+  }
+}
+
+export function formatMetricValue(value: number, locale: 'en' | 'ar'): string {
+  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
+    notation: value >= 1000 ? 'compact' : 'standard',
+    maximumFractionDigits: 1,
+  }).format(value)
 }

@@ -9,10 +9,12 @@ import { GetApp } from './components/GetApp'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
+import { MetricsStrip } from './components/MetricsStrip'
 import { Plans } from './components/Plans'
 import { Products } from './components/Products'
 import { Showcase } from './components/Showcase'
 import { TrustStrip } from './components/TrustStrip'
+import { fetchSiteMetrics, type SiteMetrics } from './lib/api'
 
 type Locale = 'en' | 'ar'
 
@@ -28,7 +30,26 @@ function getInitialLocale(): Locale {
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(getInitialLocale)
+  const [metrics, setMetrics] = useState<SiteMetrics | null>(null)
   const content = locale === 'en' ? en : ar
+
+  useEffect(() => {
+    let mounted = true
+
+    fetchSiteMetrics()
+      .then((next) => {
+        if (mounted) setMetrics(next)
+      })
+      .catch(() => {
+        // No hardcoded fallback: the metrics strip stays hidden when the
+        // public endpoint is disabled, empty, or unreachable.
+        if (mounted) setMetrics(null)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   useEffect(() => {
     const root = document.documentElement
@@ -66,7 +87,8 @@ export default function App() {
         <TrustStrip content={content} />
         <AudienceCards content={content} />
         <Features content={content} />
-        <Showcase content={content} />
+        <Showcase content={content} metrics={metrics} locale={locale} />
+        <MetricsStrip content={content} metrics={metrics} locale={locale} />
         <HowItWorks content={content} />
         <Products content={content} locale={locale} />
         <Plans content={content} locale={locale} />

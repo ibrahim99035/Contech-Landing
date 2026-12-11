@@ -1,13 +1,43 @@
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react'
 import type { SiteContent } from '../content/en'
+import type { SiteMetricKey, SiteMetrics } from '../lib/api'
+import { formatMetricValue } from '../lib/api'
 import { DashboardMockup } from './DashboardMockup'
 import { PhoneMockup } from './PhoneMockup'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
-export function Showcase({ content }: { content: SiteContent }) {
+export function Showcase({
+  content,
+  metrics,
+  locale,
+}: {
+  content: SiteContent
+  metrics: SiteMetrics | null
+  locale: 'en' | 'ar'
+}) {
   const app = content.showcase.app
   const property = content.showcase.property
+
+  const byKey = new Map((metrics?.metrics ?? []).map((metric) => [metric.key, metric.value]))
+  const value = (key: SiteMetricKey) => byKey.get(key)
+  const units = value('units')
+  const devices = value('devices')
+  const rooms = value('rooms')
+  const hasLiveTotals = [units, devices, rooms].some((count) => count !== undefined && count > 0)
+
+  const stats: { label: string; value: string }[] = []
+  if (hasLiveTotals && units !== undefined && devices !== undefined && rooms !== undefined) {
+    stats.push(
+      { label: content.metrics.labels.units, value: formatMetricValue(units, locale) },
+      { label: content.metrics.labels.devices, value: formatMetricValue(devices, locale) },
+      { label: content.metrics.labels.rooms, value: formatMetricValue(rooms, locale) },
+    )
+  }
+
+  const subtitle = hasLiveTotals && units !== undefined && devices !== undefined
+    ? `${formatMetricValue(units, locale)} ${content.metrics.short.units} · ${formatMetricValue(devices, locale)} ${content.metrics.short.devices}`
+    : undefined
 
   return (
     <section id="showcase" className="relative overflow-hidden bg-brand-navy py-16 sm:py-24">
@@ -63,7 +93,18 @@ export function Showcase({ content }: { content: SiteContent }) {
           <div className="mt-16 lg:mt-20 grid gap-10 lg:grid-cols-2 lg:gap-14 border-t border-white/10 pt-12 lg:pt-0">
             <div className="flex justify-center lg:justify-start">
               <div className="soft-float">
-                <DashboardMockup visual={property.mockup} />
+                <DashboardMockup
+                  visual={property.mockup}
+                  subtitle={subtitle}
+                  stats={stats}
+                  labels={{
+                    unitsHeading: content.metrics.unitsHeading,
+                    viewAll: content.metrics.viewAll,
+                    admin: content.metrics.adminLabel,
+                    sample: content.metrics.sampleUnits,
+                  }}
+                  footer={content.metrics.sampleFooter}
+                />
               </div>
             </div>
 

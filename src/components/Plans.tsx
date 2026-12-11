@@ -93,7 +93,14 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
               const badge = badgeLabel(plan.badge)
               const limits = plan.limits ?? {}
               const trialPeriod = plan.trialPeriod ?? 0
-              const features = plan.features.length > 0 ? plan.features : []
+              const features = plan.features?.length > 0 ? plan.features : []
+              const currency = plan.currency?.toUpperCase() || 'USD'
+              const description = locale === 'ar'
+                ? plan.descriptionAr ?? plan.description
+                : plan.description
+              const billingLabel = plan.billingCycle === 'yearly'
+                ? content.plans.perYear
+                : content.plans.perMonth
               const limitItems = [
                 {
                   label: limitLabels.apartments,
@@ -148,7 +155,7 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
                             popular ? 'text-blue-100/75' : 'text-brand-muted'
                           }`}
                         >
-                          {plan.description ?? content.plans.body}
+                          {description ?? content.plans.body}
                         </p>
                       </div>
                     </div>
@@ -159,18 +166,18 @@ export function Plans({ content, locale }: { content: SiteContent; locale: 'en' 
                           popular ? 'text-blue-100/60' : 'text-brand-muted'
                         }`}
                       >
-                        {content.plans.usd}
+                        {currency}
                       </p>
                       <div className="mt-1 flex items-end gap-2">
                         <span className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-                          {formatPrice(plan.price)}
+                          {formatPrice(plan.price, currency)}
                         </span>
                         <span
                           className={`pb-1 text-sm font-semibold ${
                             popular ? 'text-blue-100/70' : 'text-brand-muted'
                           }`}
                         >
-                          {content.plans.perMonth}
+                          {billingLabel}
                         </span>
                       </div>
                       <div className="mt-2 min-h-[1.75rem]">
